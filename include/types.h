@@ -22,4 +22,4 @@ typedef size_t usize;
 typedef enum {
     OK,
     ERR,
-} err;
+} Err;
