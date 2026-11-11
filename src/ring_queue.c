@@ -1,16 +1,16 @@
-#include <string.h>
 #include "ring_queue.h"
+#include <string.h>
 
 err ring_queue_init(RingQueue *self,
-                void *data, 
-                usize max_capacity, 
-                usize item_size){
-    if(!self) return ERR;
+                    void      *data,
+                    usize      max_capacity,
+                    usize      item_size) {
+    if (!self) return ERR;
 
-    self->data = data;
-    self->item_size = item_size;
-    self->count = 0;
-    self-> max_capacity = max_capacity;
+    self->data         = data;
+    self->item_size    = item_size;
+    self->count        = 0;
+    self->max_capacity = max_capacity;
 
     return OK;
 }
