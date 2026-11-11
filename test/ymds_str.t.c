@@ -48,9 +48,29 @@ Err test_trim() {
     return OK;
 }
 
+Err test_split() {
+    YMDS_Str base, delim;
+    YMDS_Str actual[3], exp[3];
+
+    if (ymds_str_from_c_str(&base, ",-,Hello,-,world,, test,-,") != OK)
+        return ERR;
+    if (ymds_str_from_c_str(&delim, ",-,") != OK) return ERR;
+
+    if (ymds_str_from_c_str(&exp[0], "Hello") != OK) return ERR;
+    if (ymds_str_from_c_str(&exp[1], "world,, test") != OK) return ERR;
+
+    if (ymds_str_split_by_delim(base, delim, actual, 3) != OK) return ERR;
+
+    if (!ymds_str_eq(actual[0], exp[0])) return ERR;
+    if (!ymds_str_eq(actual[1], exp[1])) return ERR;
+
+    return OK;
+}
+
 int main() {
     if (test_eq() != OK) return ERR;
     if (test_prefix() != OK) return ERR;
     if (test_trim() != OK) return ERR;
+    if (test_split() != OK) return ERR;
     return OK;
 }

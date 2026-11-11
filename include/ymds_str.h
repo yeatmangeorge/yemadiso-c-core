@@ -68,4 +68,40 @@ void ymds_str_trim(YMDS_Str *self, const u32 start, const u32 end) {
     self->data += (sizeof(char) * start);
 }
 
+Err ymds_str_split_by_delim(const YMDS_Str self,
+                            const YMDS_Str delim,
+                            YMDS_Str      *buf,
+                            const u32      max_segments) {
+    if (buf == NULL) return ERR;
+
+    u32      buf_offset = 0, current_offset = 0, head_offset = 0;
+    YMDS_Str head = self;
+
+    while (head.len > 0)
+        if (!ymds_str_is_prefixed(head, delim)) {
+            head_offset++;
+            ymds_str_trim(&head, 1, 0);
+        } else {
+            if (head_offset > current_offset) {
+                if (buf_offset >= max_segments) return ERR;
+
+                buf[buf_offset++] =
+                    (YMDS_Str){.len  = head_offset - current_offset,
+                               .data = &self.data[current_offset]};
+            }
+
+            head_offset += delim.len;
+            current_offset = head_offset;
+            ymds_str_trim(&head, delim.len, 0);
+        }
+
+    if (head_offset > current_offset) {
+        if (buf_offset >= max_segments) return ERR;
+
+        buf[buf_offset++] = (YMDS_Str){.len  = head_offset - current_offset,
+                                       .data = &self.data[current_offset]};
+    }
+
+    return OK;
+}
 #endif // YMDS_STR_IMPL
