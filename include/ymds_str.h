@@ -1,0 +1,57 @@
+#ifndef YMDS_STR_H_
+#define YMDS_STR_H_
+
+#include "stdbool.h"
+#include "types.h"
+
+typedef struct {
+    u32         len;
+    const char *data;
+} YMDS_Str;
+
+Err   ymds_str_from_c_str(YMDS_Str *self, const char *c_str);
+Err   ymds_str_to_c_str(const YMDS_Str self, char *buf, u32 buf_cap);
+_Bool ymds_str_eq(const YMDS_Str lhs, const YMDS_Str rhs);
+Err   ymds_str_split_by_delim(const YMDS_Str self,
+                              const YMDS_Str delim,
+                              YMDS_Str      *buf,
+                              const u32      max_segments);
+
+#endif // YMDS_STR_H_
+
+#ifdef YMDS_STR_IMPL
+
+Err ymds_str_from_c_str(YMDS_Str *self, const char *c_str) {
+    if (self == NULL || c_str == NULL) return ERR;
+
+    u32 len = 0;
+    while (c_str[len] != '\0') len++;
+    *self = (YMDS_Str){.len = len, .data = c_str};
+
+    return OK;
+}
+
+Err ymds_str_to_c_str(const YMDS_Str self, char *buf, u32 buf_cap) {
+    if (buf == NULL || self.data == NULL) return ERR;
+    if (buf_cap < self.len + 1) return ERR;
+
+    for (u32 i = 0; i < self.len; i++) { buf[i] = self.data[i]; }
+    buf[self.len] = '\0';
+
+    return OK;
+}
+
+_Bool ymds_str_eq(const YMDS_Str lhs, const YMDS_Str rhs) {
+    if (lhs.len != rhs.len) return false;
+
+    for (u32 i = 0; i < lhs.len; i++)
+        if (lhs.data[i] != rhs.data[i]) return false;
+
+    return true;
+}
+
+Err ymds_str_split_by_delim(const YMDS_Str self,
+                            const YMDS_Str delim,
+                            YMDS_Str      *buf,
+                            const u32      max_segments);
+#endif // YMDS_STR_IMPL
