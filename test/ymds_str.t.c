@@ -27,7 +27,22 @@ Err test_eq() {
     return OK;
 }
 
+Err test_prefix() {
+    YMDS_Str astr;
+    if (ymds_str_from_c_str(&astr, "Hello, World!") != OK) return ERR;
+    YMDS_Str bstr;
+    if (ymds_str_from_c_str(&bstr, "ello, World!") != OK) return ERR;
+    YMDS_Str prefix;
+    if (ymds_str_from_c_str(&prefix, "Hel") != OK) return ERR;
+
+    if (!ymds_str_is_prefixed(astr, prefix)) return ERR;
+    if (ymds_str_is_prefixed(bstr, prefix)) return ERR;
+
+    return OK;
+}
+
 int main() {
     if (test_eq() != OK) return ERR;
+    if (test_prefix() != OK) return ERR;
     return OK;
 }

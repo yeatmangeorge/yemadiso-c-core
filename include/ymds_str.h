@@ -12,6 +12,7 @@ typedef struct {
 Err   ymds_str_from_c_str(YMDS_Str *self, const char *c_str);
 Err   ymds_str_to_c_str(const YMDS_Str self, char *buf, u32 buf_cap);
 _Bool ymds_str_eq(const YMDS_Str lhs, const YMDS_Str rhs);
+_Bool ymds_str_is_prefixed(const YMDS_Str self, const YMDS_Str prefix);
 Err   ymds_str_split_by_delim(const YMDS_Str self,
                               const YMDS_Str delim,
                               YMDS_Str      *buf,
@@ -50,8 +51,10 @@ _Bool ymds_str_eq(const YMDS_Str lhs, const YMDS_Str rhs) {
     return true;
 }
 
-Err ymds_str_split_by_delim(const YMDS_Str self,
-                            const YMDS_Str delim,
-                            YMDS_Str      *buf,
-                            const u32      max_segments);
+_Bool ymds_str_is_prefixed(const YMDS_Str self, const YMDS_Str prefix) {
+    if (self.len < prefix.len) return false;
+    YMDS_Str actual_prefix = {.data = self.data, .len = prefix.len};
+    return ymds_str_eq(prefix, actual_prefix);
+}
+
 #endif // YMDS_STR_IMPL
