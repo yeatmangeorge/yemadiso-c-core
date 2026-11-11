@@ -13,6 +13,7 @@ Err   ymds_str_from_c_str(YMDS_Str *self, const char *c_str);
 Err   ymds_str_to_c_str(const YMDS_Str self, char *buf, u32 buf_cap);
 _Bool ymds_str_eq(const YMDS_Str lhs, const YMDS_Str rhs);
 _Bool ymds_str_is_prefixed(const YMDS_Str self, const YMDS_Str prefix);
+void  ymds_str_trim(YMDS_Str *self, const u32 start, const u32 end);
 Err   ymds_str_split_by_delim(const YMDS_Str self,
                               const YMDS_Str delim,
                               YMDS_Str      *buf,
@@ -55,6 +56,16 @@ _Bool ymds_str_is_prefixed(const YMDS_Str self, const YMDS_Str prefix) {
     if (self.len < prefix.len) return false;
     YMDS_Str actual_prefix = {.data = self.data, .len = prefix.len};
     return ymds_str_eq(prefix, actual_prefix);
+}
+
+void ymds_str_trim(YMDS_Str *self, const u32 start, const u32 end) {
+    if ((start + end) >= self->len) {
+        self->len = 0;
+        return;
+    }
+
+    self->len -= start + end;
+    self->data += (sizeof(char) * start);
 }
 
 #endif // YMDS_STR_IMPL
