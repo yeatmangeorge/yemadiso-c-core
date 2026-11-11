@@ -1,7 +1,7 @@
 #include <string.h>
 #include "ring_queue.h"
 
-err ring_queue_init(Queue *self,
+err ring_queue_init(RingQueue *self,
                 void *data, 
                 usize max_capacity, 
                 usize item_size){
@@ -15,7 +15,7 @@ err ring_queue_init(Queue *self,
     return OK;
 }
 
-err ring_queue_push(Queue *self, const void *item) {
+err ring_queue_push(RingQueue *self, const void *item) {
     if (!self || !item) return ERR;
     if (self->count >= self->max_capacity) return ERR;
 
@@ -28,7 +28,7 @@ err ring_queue_push(Queue *self, const void *item) {
 
     return OK;
 }
-err ring_queue_pop(Queue *self, void *item) {
+err ring_queue_pop(RingQueue *self, void *item) {
     if (!self || !item) return ERR;
     if (self->count == 0) return ERR;
 

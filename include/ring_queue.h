@@ -11,6 +11,6 @@ typedef struct {
     usize count;
 } RingQueue;
 
-err ring_queue_init(Queue *self, void *data, usize max_capacity, usize item_size);
-err ring_queue_push(Queue *self, const void *item);
-err ring_queue_pop(Queue *self, void *destination);
+err ring_queue_init(RingQueue *self, void *data, usize max_capacity, usize item_size);
+err ring_queue_push(RingQueue *self, const void *item);
+err ring_queue_pop(RingQueue *self, void *destination);
