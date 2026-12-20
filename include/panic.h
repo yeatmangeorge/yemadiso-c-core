@@ -18,6 +18,6 @@
 #define PANIC(...) \
     do { \
         ON_PANIC_LOG("PANIC @ %s:%d", __FILE__, __LINE__); \
-        ON_PANIC_LOG("Msg: ", __VA_ARGS__); \
+        ON_PANIC_LOG(__VA_ARGS__); \
         ON_PANIC; \
     } while (0)
