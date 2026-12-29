@@ -14,6 +14,7 @@ Err   ymds_str_to_c_str(const YMDS_Str self, char *buf, u32 buf_cap);
 _Bool ymds_str_eq(const YMDS_Str lhs, const YMDS_Str rhs);
 _Bool ymds_str_is_prefixed(const YMDS_Str self, const YMDS_Str prefix);
 void  ymds_str_trim(YMDS_Str *self, const u32 start, const u32 end);
+YMDS_Str ymds_str_peek(YMDS_Str self, const u32 lookahead);
 Err   ymds_str_split_by_delim(const YMDS_Str self,
                               const YMDS_Str delim,
                               YMDS_Str      *buf,
@@ -103,4 +104,15 @@ Err ymds_str_split_by_delim(const YMDS_Str self,
 
     return OK;
 }
+
+YMDS_Str ymds_str_peek(YMDS_Str self, const u32 lookahead){
+    if(lookahead>=self.len){
+        self.len = 0;
+    }else{
+        self.len -= lookahead;
+        self.data += lookahead;
+    }
+    return self;
+}
+
 #endif // YMDS_STR_IMPL
