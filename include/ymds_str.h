@@ -62,13 +62,9 @@ _Bool ymds_str_is_prefixed(const YMDS_Str self, const YMDS_Str prefix) {
 }
 
 void ymds_str_trim(YMDS_Str *self, const u32 start, const u32 end) {
-    if ((start + end) >= self->len) {
-        self->len = 0;
-        return;
-    }
-
+    if (self == NULL || start > self->len || end > self->len - start) return;
+    self->data += start;
     self->len -= start + end;
-    self->data += (sizeof(char) * start);
 }
 
 Err ymds_str_split_by_delim(const YMDS_Str self,
