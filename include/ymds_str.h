@@ -19,6 +19,9 @@ Err   ymds_str_split_by_delim(const YMDS_Str self,
                               YMDS_Str      *buf,
                               const u32      max_segments);
 
+#define YMDS_STR(str) \
+    ((YMDS_Str){.len = sizeof(str)-1, .data = str })
+
 #endif // YMDS_STR_H_
 
 #ifdef YMDS_STR_IMPL
