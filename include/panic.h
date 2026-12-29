@@ -9,7 +9,7 @@
 
 #ifndef ON_PANIC_LOG
 #define ON_PANIC_LOG(...)\
-    do { fprintf(stderr, __VA_ARGS__); } while (0)
+    do { fprintf(stderr, "\n" __VA_ARGS__); } while (0)
 #endif//ON_PANIC_LOG
 
 #include <stdio.h>
