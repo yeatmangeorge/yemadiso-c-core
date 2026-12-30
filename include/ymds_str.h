@@ -19,6 +19,7 @@ Err   ymds_str_split_by_delim(const YMDS_Str self,
                               const YMDS_Str delim,
                               YMDS_Str      *buf,
                               const u32      max_segments);
+void ymds_str_debug_print(const YMDS_Str self);
 
 #define YMDS_STR(str) \
     ((YMDS_Str){.len = sizeof(str)-1, .data = str })
@@ -63,7 +64,11 @@ _Bool ymds_str_is_prefixed(const YMDS_Str self, const YMDS_Str prefix) {
 }
 
 void ymds_str_trim(YMDS_Str *self, const u32 start, const u32 end) {
-    if (self == NULL || start > self->len || end > self->len - start) return;
+    if (self == NULL ) return;
+    if(start + end >= self->len){
+        self->len = 0;
+        return;
+    }
     self->data += start;
     self->len -= start + end;
 }
@@ -114,5 +119,16 @@ YMDS_Str ymds_str_peek(YMDS_Str self, const u32 lookahead){
     }
     return self;
 }
+
+
+#ifndef YMDS_STR_DISABLE_DEBUG_PRINT
+#include <stdio.h>
+void ymds_str_debug_print(const YMDS_Str self) {
+    if (self.data == NULL) return;
+    printf("%.*s\n", (int)self.len, self.data);
+}
+#else
+void ymds_str_debug_print(const YMDS_Str self){}
+#endif//YMDS_STR_DISABLE_DEBUG_PRINT
 
 #endif // YMDS_STR_IMPL
