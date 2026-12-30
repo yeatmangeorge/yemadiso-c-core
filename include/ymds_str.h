@@ -24,7 +24,6 @@ void ymds_str_debug_print(const YMDS_Str self);
 #define YMDS_STR(str) \
     ((YMDS_Str){.len = sizeof(str)-1, .data = str })
 
-#endif // YMDS_STR_H_
 
 #ifdef YMDS_STR_IMPL
 
@@ -132,3 +131,4 @@ void ymds_str_debug_print(const YMDS_Str self){}
 #endif//YMDS_STR_DISABLE_DEBUG_PRINT
 
 #endif // YMDS_STR_IMPL
+#endif // YMDS_STR_H_
