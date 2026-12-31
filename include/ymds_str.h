@@ -9,20 +9,54 @@ typedef struct {
     const char *data;
 } YMDS_Str;
 
-typedef enum { YMDS_STR_DELIM_OPT_EXCLUDE, YMDS_STR_DELIM_OPT_INCLUDE} YMDS_Str_DelimOpt;
+typedef struct {
+    bool (*fn)(const YMDS_Str value, const void *ctx);
+    void *ctx;
+} YMDS_Str_Predicate;
 
 Err   ymds_str_from_c_str(YMDS_Str *self, const char *c_str);
 Err   ymds_str_to_c_str(const YMDS_Str self, char *buf, u32 buf_cap);
 _Bool ymds_str_eq(const YMDS_Str lhs, const YMDS_Str rhs);
 _Bool ymds_str_is_prefixed(const YMDS_Str self, const YMDS_Str prefix);
+_Bool ymds_str_is_suffixed(const YMDS_Str self, const YMDS_Str suffix);
+_Bool ymds_str_is_whitespace(YMDS_Str self);
+YMDS_Str ymds_str_remove_leading_whitespace(const YMDS_Str self);
 YMDS_Str ymds_str_trim(const YMDS_Str self, const u32 start, const u32 end);
-YMDS_Str ymds_str_trim_until(const YMDS_Str self, const YMDS_Str delim, const YMDS_Str_DelimOpt delim_opt);
+YMDS_Str ymds_str_trim_until(const YMDS_Str self, const YMDS_Str_Predicate predicate);
+YMDS_Str ymds_str_trim_to_len(const YMDS_Str self, const u32 len);
 YMDS_Str ymds_str_peek(const YMDS_Str self, const u32 lookahead);
 Err   ymds_str_split_by_delim(const YMDS_Str self,
                               const YMDS_Str delim,
                               YMDS_Str      *buf,
                               const u32      max_segments);
 void ymds_str_debug_print(const YMDS_Str self);
+
+static YMDS_Str_Predicate ymds_str_predicate(
+    bool (*fn)(const YMDS_Str value, const void *ctx), void *ctx){
+    //TODO: maybe panic?
+    return (YMDS_Str_Predicate){ .fn = fn, .ctx = ctx };
+}
+
+static bool ymds_str_predicate_is_prefixed(const YMDS_Str self, const void *ctx){
+    if(ctx == NULL) return false;
+    return ymds_str_is_prefixed(self, *(YMDS_Str*)ctx);
+}
+
+static bool ymds_str_predicate_is_whitespace(const YMDS_Str self, const void *ctx){
+    return ymds_str_is_whitespace(self);
+}
+
+static  bool ymds_str_predicate_not(const YMDS_Str value, const void *ctx) {
+    if(ctx == NULL) return false;
+    const YMDS_Str_Predicate *predicate = ctx;
+    return !predicate->fn(value, predicate->ctx);
+}
+
+static bool ymds_str_predicate_first_is(const YMDS_Str self, const void *ctx){
+    if(ctx == NULL) return false;
+    const YMDS_Str_Predicate *predicate = ctx;
+    return predicate->fn(ymds_str_trim_to_len(self, 1) ,predicate->ctx);
+}
 
 #define YMDS_STR(str) \
     ((YMDS_Str){.len = sizeof(str)-1, .data = str })
@@ -63,6 +97,12 @@ _Bool ymds_str_is_prefixed(const YMDS_Str self, const YMDS_Str prefix) {
     if (self.len < prefix.len) return false;
     YMDS_Str actual_prefix = {.data = self.data, .len = prefix.len};
     return ymds_str_eq(prefix, actual_prefix);
+}
+
+_Bool ymds_str_is_suffixed(const YMDS_Str self, const YMDS_Str suffix) {
+    if (self.len < suffix.len) return false;
+    YMDS_Str actual_suffix = ymds_str_trim(self, self.len - suffix.len, 0);
+    return ymds_str_eq(suffix, actual_suffix);
 }
 
 YMDS_Str ymds_str_trim(const YMDS_Str self, const u32 start, const u32 end) {
@@ -132,27 +172,38 @@ void ymds_str_debug_print(const YMDS_Str self) {
 void ymds_str_debug_print(const YMDS_Str self){}
 #endif//YMDS_STR_DISABLE_DEBUG_PRINT
 
-YMDS_Str ymds_str_trim_until(
-    const YMDS_Str self, 
-    const YMDS_Str delim, 
-    const YMDS_Str_DelimOpt delim_opt){
+YMDS_Str ymds_str_trim_until( const YMDS_Str self, const YMDS_Str_Predicate predicate){
         YMDS_Str result = self;
 
         for(int i = 0; i < result.len; i++){
-            if(ymds_str_is_prefixed(result, delim)){
-                switch(delim_opt){
-                    case YMDS_STR_DELIM_OPT_INCLUDE: break;
-                    case YMDS_STR_DELIM_OPT_EXCLUDE:{
-                        result = ymds_str_trim(result, delim.len, 0);
-                        break;
-                    }                
-                }
+            if(predicate.fn(result, predicate.ctx)){
                 return result;
             }
             result = ymds_str_trim(result, 1, 0);
         }
 
         return result; 
+}
+
+YMDS_Str ymds_str_trim_to_len(YMDS_Str self, const u32 len) {
+    self.len = len;
+    return self;
+}
+
+_Bool ymds_str_is_whitespace(YMDS_Str self){
+    for(usize i = 0; i<self.len; i++){
+        if(!ymds_str_is_prefixed(ymds_str_peek(self, i), YMDS_STR(" ")) && 
+            !ymds_str_is_prefixed(ymds_str_peek(self, i), YMDS_STR("\t"))  
+        ) return false;
+    }
+    return true;
+}
+
+YMDS_Str ymds_str_remove_leading_whitespace(YMDS_Str self){
+    YMDS_Str_Predicate is_whitespace = ymds_str_predicate(ymds_str_predicate_is_whitespace, NULL);
+    YMDS_Str_Predicate first_is_whitespace = ymds_str_predicate(ymds_str_predicate_first_is, &is_whitespace); 
+    YMDS_Str_Predicate first_is_not_whitespace = ymds_str_predicate(ymds_str_predicate_not, &first_is_whitespace);
+    return ymds_str_trim_until(self, first_is_not_whitespace);
 }
 
 #endif // YMDS_STR_IMPL

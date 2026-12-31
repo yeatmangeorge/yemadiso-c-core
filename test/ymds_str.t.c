@@ -1,4 +1,3 @@
-#define YMDS_STR_IMPL
 #include "ymds_str.h"
 #include "types.h"
 #include <stdio.h>
@@ -29,18 +28,19 @@ void test_prefix() {
     if (ymds_str_is_prefixed(bstr, prefix)) PANIC("");
 }
 
+void test_suffix() {
+    if(ymds_str_is_suffixed(YMDS_STR("abc"), YMDS_STR("1"))) PANIC("");
+    if(!ymds_str_is_suffixed(YMDS_STR("abc"), YMDS_STR("c"))) PANIC("");
+}
+
 void test_trim() {
-    YMDS_Str actual1 = YMDS_STR("Hello, World!"); 
-    ymds_str_trim(&actual1, 100, 22382398);
-    if (!ymds_str_eq(YMDS_STR(""), actual1)) PANIC("");
+    if (!ymds_str_eq(YMDS_STR(""), 
+        ymds_str_trim(YMDS_STR("Hello, World!"), 100, 22382398))) PANIC("");
+    if (!ymds_str_eq(YMDS_STR("ello, Wor"), 
+        ymds_str_trim(YMDS_STR("Hello, World!"), 1, 3))) PANIC("");
 
-    YMDS_Str actual2 = YMDS_STR("Hello, World!"); 
-    ymds_str_trim(&actual2, 1, 3);
-    if (!ymds_str_eq(YMDS_STR("ello, Wor"), actual2)) PANIC("");
-
-    YMDS_Str actual3 = YMDS_STR("Hello, World!"); 
-    ymds_str_trim(&actual2, 0, 0);
-    if (!ymds_str_eq(YMDS_STR("Hello, World!"), actual3)) PANIC("");
+    if (!ymds_str_eq(YMDS_STR("Hello, World!"), 
+        ymds_str_trim(YMDS_STR("Hello, World!"), 0, 0))) PANIC("");
 }
 
 void test_split() {
@@ -60,13 +60,36 @@ void test_split() {
     if (!ymds_str_eq(actual[1], exp[1])) PANIC("");
 }
 
+void test_trim_until(){
+    if(!ymds_str_eq(
+        YMDS_STR("-d abc"),
+        ymds_str_trim_until(
+            YMDS_STR("123 -d abc"),
+            ymds_str_predicate(ymds_str_predicate_is_prefixed, &YMDS_STR("-d"))
+        )
+    )) PANIC("");
+}
+
+void test_whitespace(){
+    if(ymds_str_is_whitespace(YMDS_STR(" sdf abc"))) PANIC("");
+    if(!ymds_str_is_whitespace(YMDS_STR(""))) PANIC("");
+    if(!ymds_str_is_whitespace(YMDS_STR("   \t "))) PANIC("");
+    if(!ymds_str_eq(
+        YMDS_STR("A BC  "),
+        ymds_str_remove_leading_whitespace(YMDS_STR("  A BC  ")))
+    ) PANIC("");
+    if(!ymds_str_eq(
+        YMDS_STR("A BC  "),
+        ymds_str_remove_leading_whitespace(YMDS_STR("A BC  ")))
+    ) PANIC("");
+}
+
 void ymds_str_run_tests(){
     test_eq();
     test_prefix();
+    test_suffix();
     test_trim();
     test_split();
-}
-
-int main() {
-    ymds_str_run_tests();
+    test_trim_until();
+    test_whitespace();
 }
