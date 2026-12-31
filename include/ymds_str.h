@@ -9,12 +9,15 @@ typedef struct {
     const char *data;
 } YMDS_Str;
 
+typedef enum { YMDS_STR_DELIM_OPT_EXCLUDE, YMDS_STR_DELIM_OPT_INCLUDE} YMDS_Str_DelimOpt;
+
 Err   ymds_str_from_c_str(YMDS_Str *self, const char *c_str);
 Err   ymds_str_to_c_str(const YMDS_Str self, char *buf, u32 buf_cap);
 _Bool ymds_str_eq(const YMDS_Str lhs, const YMDS_Str rhs);
 _Bool ymds_str_is_prefixed(const YMDS_Str self, const YMDS_Str prefix);
-void  ymds_str_trim(YMDS_Str *self, const u32 start, const u32 end);
-YMDS_Str ymds_str_peek(YMDS_Str self, const u32 lookahead);
+YMDS_Str ymds_str_trim(const YMDS_Str self, const u32 start, const u32 end);
+YMDS_Str ymds_str_trim_until(const YMDS_Str self, const YMDS_Str delim, const YMDS_Str_DelimOpt delim_opt);
+YMDS_Str ymds_str_peek(const YMDS_Str self, const u32 lookahead);
 Err   ymds_str_split_by_delim(const YMDS_Str self,
                               const YMDS_Str delim,
                               YMDS_Str      *buf,
@@ -62,14 +65,13 @@ _Bool ymds_str_is_prefixed(const YMDS_Str self, const YMDS_Str prefix) {
     return ymds_str_eq(prefix, actual_prefix);
 }
 
-void ymds_str_trim(YMDS_Str *self, const u32 start, const u32 end) {
-    if (self == NULL ) return;
-    if(start + end >= self->len){
-        self->len = 0;
-        return;
-    }
-    self->data += start;
-    self->len -= start + end;
+YMDS_Str ymds_str_trim(const YMDS_Str self, const u32 start, const u32 end) {
+    YMDS_Str result = YMDS_STR("");
+    if (start + end >= self.len) return result;
+
+    result.data = self.data + start;
+    result.len = self.len - (start + end);
+    return result;
 }
 
 Err ymds_str_split_by_delim(const YMDS_Str self,
@@ -84,7 +86,7 @@ Err ymds_str_split_by_delim(const YMDS_Str self,
     while (head.len > 0)
         if (!ymds_str_is_prefixed(head, delim)) {
             head_offset++;
-            ymds_str_trim(&head, 1, 0);
+            head = ymds_str_trim(head, 1, 0);
         } else {
             if (head_offset > current_offset) {
                 if (buf_offset >= max_segments) return ERR;
@@ -96,7 +98,7 @@ Err ymds_str_split_by_delim(const YMDS_Str self,
 
             head_offset += delim.len;
             current_offset = head_offset;
-            ymds_str_trim(&head, delim.len, 0);
+            head = ymds_str_trim(head, delim.len, 0);
         }
 
     if (head_offset > current_offset) {
@@ -124,11 +126,34 @@ YMDS_Str ymds_str_peek(YMDS_Str self, const u32 lookahead){
 #include <stdio.h>
 void ymds_str_debug_print(const YMDS_Str self) {
     if (self.data == NULL) return;
-    printf("%.*s\n", (int)self.len, self.data);
+    printf("Len %4d - %.*s\n", (int)self.len,(int)self.len, self.data);
 }
 #else
 void ymds_str_debug_print(const YMDS_Str self){}
 #endif//YMDS_STR_DISABLE_DEBUG_PRINT
+
+YMDS_Str ymds_str_trim_until(
+    const YMDS_Str self, 
+    const YMDS_Str delim, 
+    const YMDS_Str_DelimOpt delim_opt){
+        YMDS_Str result = self;
+
+        for(int i = 0; i < result.len; i++){
+            if(ymds_str_is_prefixed(result, delim)){
+                switch(delim_opt){
+                    case YMDS_STR_DELIM_OPT_INCLUDE: break;
+                    case YMDS_STR_DELIM_OPT_EXCLUDE:{
+                        result = ymds_str_trim(result, delim.len, 0);
+                        break;
+                    }                
+                }
+                return result;
+            }
+            result = ymds_str_trim(result, 1, 0);
+        }
+
+        return result; 
+}
 
 #endif // YMDS_STR_IMPL
 #endif // YMDS_STR_H_
