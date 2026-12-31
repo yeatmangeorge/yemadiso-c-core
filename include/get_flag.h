@@ -11,10 +11,16 @@ YMDS_Str get_flag(const YMDS_Str str, const YMDS_Str flag);
 YMDS_Str get_flag(YMDS_Str str, YMDS_Str flag) {
   YMDS_Str_Predicate prefixed_with_flag =
     ymds_str_predicate(ymds_str_predicate_is_prefixed, &flag);
-  return ymds_str_remove_leading_whitespace(
-            ymds_str_trim(
-                ymds_str_trim_until(str, prefixed_with_flag)
-            ,flag.len, 0));
+  str = ymds_str_trim_until(str, prefixed_with_flag);
+  str = ymds_str_trim(str, flag.len, 0);
+  str = ymds_str_remove_leading_whitespace(str);
+  
+  YMDS_Str_Predicate is_prefixed_with_another_flag = 
+    ymds_str_predicate(ymds_str_predicate_is_prefixed, &YMDS_STR("-"));
+  YMDS_Str tail = ymds_str_trim_until(str, is_prefixed_with_another_flag);
+
+  str = ymds_str_trim(str, 0, tail.len);
+  return ymds_str_remove_trailing_whitespace(str);
 }
 
 #endif // GET_FLAG_IMPL
