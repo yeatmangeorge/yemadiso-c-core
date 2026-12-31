@@ -21,6 +21,7 @@ _Bool ymds_str_is_prefixed(const YMDS_Str self, const YMDS_Str prefix);
 _Bool ymds_str_is_suffixed(const YMDS_Str self, const YMDS_Str suffix);
 _Bool ymds_str_is_whitespace(YMDS_Str self);
 YMDS_Str ymds_str_remove_leading_whitespace(const YMDS_Str self);
+YMDS_Str ymds_str_remove_trailing_whitespace(const YMDS_Str self);
 YMDS_Str ymds_str_trim(const YMDS_Str self, const u32 start, const u32 end);
 YMDS_Str ymds_str_trim_until(const YMDS_Str self, const YMDS_Str_Predicate predicate);
 YMDS_Str ymds_str_trim_to_len(const YMDS_Str self, const u32 len);
@@ -56,6 +57,12 @@ static bool ymds_str_predicate_first_is(const YMDS_Str self, const void *ctx){
     if(ctx == NULL) return false;
     const YMDS_Str_Predicate *predicate = ctx;
     return predicate->fn(ymds_str_trim_to_len(self, 1) ,predicate->ctx);
+}
+
+static bool ymds_str_predicate_last_is(const YMDS_Str self, const void *ctx){
+    if(ctx==NULL || self.len == 0) return false;
+    const YMDS_Str_Predicate *predicate = ctx;
+    return predicate->fn(ymds_str_trim(self, self.len - 1 ,0), predicate->ctx);
 }
 
 #define YMDS_STR(str) \
@@ -182,7 +189,7 @@ YMDS_Str ymds_str_trim_until( const YMDS_Str self, const YMDS_Str_Predicate pred
             result = ymds_str_trim(result, 1, 0);
         }
 
-        return result; 
+    return ymds_str_trim(result, 1, 0);
 }
 
 YMDS_Str ymds_str_trim_to_len(YMDS_Str self, const u32 len) {
@@ -204,6 +211,19 @@ YMDS_Str ymds_str_remove_leading_whitespace(YMDS_Str self){
     YMDS_Str_Predicate first_is_whitespace = ymds_str_predicate(ymds_str_predicate_first_is, &is_whitespace); 
     YMDS_Str_Predicate first_is_not_whitespace = ymds_str_predicate(ymds_str_predicate_not, &first_is_whitespace);
     return ymds_str_trim_until(self, first_is_not_whitespace);
+}
+
+YMDS_Str ymds_str_remove_trailing_whitespace(YMDS_Str self){
+    YMDS_Str_Predicate is_whitespace = ymds_str_predicate(ymds_str_predicate_is_whitespace, NULL);
+    YMDS_Str_Predicate last_is_whitespace = ymds_str_predicate(ymds_str_predicate_last_is, &is_whitespace);
+    YMDS_Str_Predicate last_is_not_whitespace = ymds_str_predicate(ymds_str_predicate_not, &last_is_whitespace);
+    for(int i = self.len; i > 0; i--){
+        if (last_is_not_whitespace.fn(self, last_is_not_whitespace.ctx)){
+            return self;
+        }
+        self = ymds_str_trim(self, 0, 1);
+    }
+    return self;
 }
 
 #endif // YMDS_STR_IMPL

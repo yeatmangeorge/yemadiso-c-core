@@ -82,6 +82,14 @@ void test_whitespace(){
         YMDS_STR("A BC  "),
         ymds_str_remove_leading_whitespace(YMDS_STR("A BC  ")))
     ) PANIC("");
+    if(!ymds_str_eq(
+        YMDS_STR("  A BC"),
+        ymds_str_remove_trailing_whitespace(YMDS_STR("  A BC  ")))
+    ) PANIC("");
+    if(!ymds_str_eq(
+        YMDS_STR("A BC"),
+        ymds_str_remove_trailing_whitespace(YMDS_STR("A BC  ")))
+    ) PANIC("");
 }
 
 void ymds_str_run_tests(){
