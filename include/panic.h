@@ -4,7 +4,7 @@
    could exit with a different code, or use a longjmp to goto a cleanup 
    function. */
 #ifndef ON_PANIC
-#define ON_PANIC abort()
+#define ON_PANIC exit(1)
 #endif //ON_PANIC
 
 #ifndef ON_PANIC_LOG
